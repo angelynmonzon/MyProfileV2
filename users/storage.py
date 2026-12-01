@@ -1,10 +1,11 @@
 import os
 from django.core.files.storage import Storage
 from django.core.files.storage import FileSystemStorage
+from django.core.files.base import ContentFile
 from django.conf import settings
 import uuid
 
-from users.image_utils import convert_to_webp, should_convert, webp_name
+from users.image_utils import convert_to_webp, should_encode_upload, webp_name
 
 
 class SupabaseStorage(Storage):
@@ -39,30 +40,33 @@ class SupabaseStorage(Storage):
         Save file to Supabase Storage or fallback storage.
         """
         print(f"[Supabase] _save called: name={name}, use_supabase={self.use_supabase}")
-        if not self.use_supabase:
-            print(f"[Supabase] Falling back to local storage for: {name}")
-            return self.fallback_storage._save(name, content)
-        
         # Generate unique filename if needed
         if not name:
             name = f"{uuid.uuid4()}.{content.name.split('.')[-1]}"
-        
+        name = name.replace('\\', '/')
+
         # Read file content
         content.seek(0)
         file_content = content.read()
+        content_type = getattr(content, 'content_type', None) or 'image/jpeg'
 
-        # Upload to Supabase
-        name = name.replace('\\', '/')
-        content_type = content.content_type if hasattr(content, 'content_type') else 'image/jpeg'
-
-        # Store raster images as WebP to reduce size.
-        if should_convert(name):
+        # Store every raster upload as WebP at WEBP_QUALITY (40%), whichever
+        # backend ends up holding it. Uploaded .webp files are re-encoded too.
+        if should_encode_upload(name):
             try:
                 file_content = convert_to_webp(file_content)
-                name = self.get_available_name(webp_name(name))
+                new_name = webp_name(name)
+                if new_name != name:
+                    new_name = self.get_available_name(new_name)
+                name = new_name
                 content_type = 'image/webp'
+                content = ContentFile(file_content, name=os.path.basename(name))
             except Exception as e:
                 print(f"[Supabase] WebP conversion skipped for '{name}': {e}")
+
+        if not self.use_supabase:
+            print(f"[Supabase] Falling back to local storage for: {name}")
+            return self.fallback_storage._save(name, content)
         print(f"[Supabase] Uploading '{name}' to bucket '{self.bucket_name}' ({len(file_content)} bytes, type={content_type})")
         try:
             result = self.supabase.storage.from_(self.bucket_name).upload(

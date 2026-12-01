@@ -327,7 +327,7 @@ This command will:
 
 ### WebP Image Optimization
 
-Every raster image uploaded through the admin (PNG, JPG, GIF, etc.) is automatically converted to WebP at **quality 40** before it is stored in Supabase. Photo rotation from camera data is applied, transparency and animations are preserved, and SVG/ICO files are stored as-is. The quality is set by `WEBP_QUALITY` in `users/image_utils.py`.
+Every raster image uploaded through the admin (PNG, JPG, GIF, and WebP files too) is automatically encoded as WebP at **quality 40** before it is stored, whether it goes to Supabase or to local storage. Photo rotation from camera data is applied, transparency and animations are preserved, and SVG/ICO files are stored as-is. The quality is set by `WEBP_QUALITY` in `users/image_utils.py`. If a Supabase upload fails, the converted WebP (not the original) is saved to local storage instead.
 
 To convert images that are already in the bucket:
 

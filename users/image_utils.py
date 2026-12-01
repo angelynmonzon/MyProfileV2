@@ -22,6 +22,15 @@ def should_convert(name):
     return ext.lower() not in SKIP_EXTENSIONS
 
 
+def should_encode_upload(name):
+    """
+    New uploads: re-encode every raster image (including .webp) so all
+    stored images end up at WEBP_QUALITY. Only vector/icon files are kept.
+    """
+    _, ext = os.path.splitext(name or '')
+    return ext.lower() not in (SKIP_EXTENSIONS - {'.webp'})
+
+
 def convert_to_webp(data, quality=WEBP_QUALITY):
     """
     Convert raw image bytes to WebP bytes.
