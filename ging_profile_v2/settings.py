@@ -175,8 +175,8 @@ CORS_ALLOWED_ORIGINS = [
     "http://127.0.0.1:8080",
     "http://localhost:8081",
     "http://127.0.0.1:8081",
-    "https://angelymonzon-portfolio.onrender.com",
-    "https://angelymonzon-porfolio.onrender.com",
+    "https://angelynmonzon-portfolio.onrender.com",
+    "https://angelynmonzon-porfolio.onrender.com",
 ]
 
 CORS_ALLOW_ALL_ORIGINS = True  # Temporary fix for debugging

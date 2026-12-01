@@ -498,7 +498,7 @@ You can choose between two deployment approaches:
 - **robots.txt & sitemap**: `portfolio/public/robots.txt` allows crawling, blocks `/admin`, and points to `portfolio/public/sitemap.xml`, which lists the home page. Both use the live URL `https://angelynmonzon-porfolio.onrender.com`. Update them if the domain changes.
 - **Meta tags**: `portfolio/index.html` has a canonical URL, Open Graph and X (Twitter) card tags, and JSON-LD `Person` structured data with social profile links. The `og:image` / `twitter:image` point to the profile photo in Supabase Storage, so update them if the profile photo changes.
 - **Static crawler content**: Because the site renders with JavaScript, `index.html` includes a static copy of the key content (H1, bio, services, experience, section and social links) inside `<div id="app">`. Crawlers that don't run JavaScript read this; Vue replaces it as soon as the app mounts. **Keep it in sync** when you change the bio, services or experience in the admin panel.
-- **Ahrefs Site Audit**: Set the project URL to the `https://` address. Render redirects `http://` to `https://`, which otherwise shows up as 3XX / HTTP-to-HTTPS redirect notices.
+- **Ahrefs Site Audit**: Set the project URL to the `https://` address. Render redirects `http://` to `https://`, which otherwise shows up as 3XX / HTTP-to-HTTPS redirect notices. Do **not** use a `www.` prefix: Render's `*.onrender.com` wildcard certificate only covers one subdomain level, so `www.angelynmonzon-porfolio.onrender.com` fails with `ERR_SSL_VERSION_OR_CIPHER_MISMATCH` (Ahrefs reports it as "Robots.txt is not accessible" with a timeout or HTTP 530). Use the exact-URL or subdomain crawl scope, not "domain with all subdomains." A `www` address is only possible with a custom domain added in Render.
 
 #### Getting Supabase Credentials
 
@@ -514,7 +514,7 @@ You can choose between two deployment approaches:
 1. Set `DEBUG=False` in Django settings
 2. Use environment variables for sensitive data
 3. Configure Supabase PostgreSQL (already configured via environment variables)
-4. Set up proper CORS origins
+4. Set up proper CORS origins: `CORS_ALLOWED_ORIGINS` in `ging_profile_v2/settings.py` lists the frontend URLs (`https://angelynmonzon-porfolio.onrender.com`), but `CORS_ALLOW_ALL_ORIGINS = True` currently overrides it. Set that to `False` once the list is confirmed correct.
 5. Build the Vue frontend: `npm run build`
 6. Serve static files through Django or a CDN
 7. Use a production WSGI server (Gunicorn, uWSGI)
