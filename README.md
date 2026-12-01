@@ -20,6 +20,7 @@ A full-stack portfolio website with Django backend, Vue.js frontend, and Supabas
 - **Optimized Images**: All images are served as WebP (quality 40) from Supabase Storage
 - **Analytics**: Ahrefs Web Analytics script loaded asynchronously in `portfolio/index.html`
 - **Search Console**: Google Search Console HTML verification file served from the site root
+- **SEO**: robots.txt, sitemap.xml, canonical URL, Open Graph / X card tags, structured data, and static crawler-readable content
 
 ### Admin Panel
 
@@ -494,6 +495,10 @@ You can choose between two deployment approaches:
 
 - **Google Search Console**: Ownership is verified with the HTML file `portfolio/public/googleb5bb7149972b97e4.html`. Vite copies it to the build root, so it is served at `https://<your-domain>/googleb5bb7149972b97e4.html`. Do not rename or delete it, or Search Console will lose verification. The SPA fallback in `portfolio/public/_redirects` is not forced, so real files like this one are served before `index.html`.
 - **Ahrefs Web Analytics**: The tracking script is loaded asynchronously in the `<head>` of `portfolio/index.html`. Because the portfolio is a single-page app, it also loads on the `/admin` routes.
+- **robots.txt & sitemap**: `portfolio/public/robots.txt` allows crawling, blocks `/admin`, and points to `portfolio/public/sitemap.xml`, which lists the home page. Both use the live URL `https://angelynmonzon-porfolio.onrender.com`. Update them if the domain changes.
+- **Meta tags**: `portfolio/index.html` has a canonical URL, Open Graph and X (Twitter) card tags, and JSON-LD `Person` structured data with social profile links. The `og:image` / `twitter:image` point to the profile photo in Supabase Storage, so update them if the profile photo changes.
+- **Static crawler content**: Because the site renders with JavaScript, `index.html` includes a static copy of the key content (H1, bio, services, experience, section and social links) inside `<div id="app">`. Crawlers that don't run JavaScript read this; Vue replaces it as soon as the app mounts. **Keep it in sync** when you change the bio, services or experience in the admin panel.
+- **Ahrefs Site Audit**: Set the project URL to the `https://` address. Render redirects `http://` to `https://`, which otherwise shows up as 3XX / HTTP-to-HTTPS redirect notices.
 
 #### Getting Supabase Credentials
 
