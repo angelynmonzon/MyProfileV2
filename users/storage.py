@@ -4,6 +4,8 @@ from django.core.files.storage import FileSystemStorage
 from django.conf import settings
 import uuid
 
+from users.image_utils import convert_to_webp, should_convert, webp_name
+
 
 class SupabaseStorage(Storage):
     """
@@ -48,10 +50,19 @@ class SupabaseStorage(Storage):
         # Read file content
         content.seek(0)
         file_content = content.read()
-        
+
         # Upload to Supabase
         name = name.replace('\\', '/')
         content_type = content.content_type if hasattr(content, 'content_type') else 'image/jpeg'
+
+        # Store raster images as WebP to reduce size.
+        if should_convert(name):
+            try:
+                file_content = convert_to_webp(file_content)
+                name = self.get_available_name(webp_name(name))
+                content_type = 'image/webp'
+            except Exception as e:
+                print(f"[Supabase] WebP conversion skipped for '{name}': {e}")
         print(f"[Supabase] Uploading '{name}' to bucket '{self.bucket_name}' ({len(file_content)} bytes, type={content_type})")
         try:
             result = self.supabase.storage.from_(self.bucket_name).upload(

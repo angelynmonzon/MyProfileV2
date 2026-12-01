@@ -17,6 +17,8 @@ A full-stack portfolio website with Django backend, Vue.js frontend, and Supabas
 - **Search**: Filter projects by title and description
 - **Video Support**: YouTube and Vimeo video thumbnails with lightbox playback
 - **Section Visibility**: Toggle sections on/off via admin panel
+- **Optimized Images**: All images are served as WebP (quality 40) from Supabase Storage
+- **Analytics**: Ahrefs Web Analytics script loaded asynchronously in `portfolio/index.html`
 
 ### Admin Panel
 
@@ -72,10 +74,12 @@ ging_profile_v2/
 │   ├── permissions.py                 # Custom permissions
 │   ├── admin.py                       # Django admin configuration
 │   ├── apps.py                        # App configuration
-│   ├── storage.py                     # Supabase storage backend
+│   ├── storage.py                     # Supabase storage backend (auto-converts uploads to WebP)
+│   ├── image_utils.py                 # WebP conversion helpers
 │   └── management/                    # Django management commands
 │       └── commands/
-│           └── migrate_to_supabase.py # Migration script
+│           ├── migrate_to_supabase.py    # Migration script
+│           └── convert_images_to_webp.py # Convert stored images to WebP
 ├── portfolio/                         # Vue.js frontend (combined portfolio + admin)
 │   ├── package.json                   # Node dependencies
 │   ├── vite.config.js                 # Vite configuration
@@ -318,6 +322,21 @@ This command will:
 1. Find all images in local media directories
 2. Upload them to Supabase Storage bucket
 3. Update database records to use Supabase URLs
+
+### WebP Image Optimization
+
+Every raster image uploaded through the admin (PNG, JPG, GIF, etc.) is automatically converted to WebP at **quality 40** before it is stored in Supabase. Photo rotation from camera data is applied, transparency and animations are preserved, and SVG/ICO files are stored as-is. The quality is set by `WEBP_QUALITY` in `users/image_utils.py`.
+
+To convert images that are already in the bucket:
+
+```bash
+python manage.py convert_images_to_webp --dry-run           # preview what would change
+python manage.py convert_images_to_webp                     # convert and update DB records
+python manage.py convert_images_to_webp --delete-originals  # also remove the PNG/JPG originals
+python manage.py convert_images_to_webp --quality 60        # override the quality
+```
+
+The command downloads each image referenced by `Profile`, `PortfolioProject`, `ProjectImage`, `Testimonial` and `Certificate`, uploads a `.webp` copy next to it, and points the database field at the new file. Images that are already WebP are skipped. The originals are kept unless you pass `--delete-originals`.
 
 ## Development
 
