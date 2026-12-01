@@ -514,7 +514,7 @@ You can choose between two deployment approaches:
 1. Set `DEBUG=False` in Django settings
 2. Use environment variables for sensitive data
 3. Configure Supabase PostgreSQL (already configured via environment variables)
-4. Set up proper CORS origins: `CORS_ALLOWED_ORIGINS` in `ging_profile_v2/settings.py` lists the frontend URLs (`https://angelynmonzon-porfolio.onrender.com`), but `CORS_ALLOW_ALL_ORIGINS = True` currently overrides it. Set that to `False` once the list is confirmed correct.
+4. Set up proper CORS origins: `CORS_ALLOWED_ORIGINS` in `ging_profile_v2/settings.py` lists the allowed frontend URLs (`https://angelynmonzon-porfolio.onrender.com` plus local Vite dev ports), and `CORS_ALLOW_ALL_ORIGINS = False` enforces it. Add any new frontend domain (e.g. a custom domain) to that list, or the browser will block its API requests.
 5. Build the Vue frontend: `npm run build`
 6. Serve static files through Django or a CDN
 7. Use a production WSGI server (Gunicorn, uWSGI)

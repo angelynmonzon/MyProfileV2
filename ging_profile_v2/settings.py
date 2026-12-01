@@ -179,5 +179,5 @@ CORS_ALLOWED_ORIGINS = [
     "https://angelynmonzon-porfolio.onrender.com",
 ]
 
-CORS_ALLOW_ALL_ORIGINS = True  # Temporary fix for debugging
+CORS_ALLOW_ALL_ORIGINS = False  # Only origins in CORS_ALLOWED_ORIGINS may call the API
 CORS_ALLOW_CREDENTIALS = False
