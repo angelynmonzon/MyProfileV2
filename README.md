@@ -19,6 +19,7 @@ A full-stack portfolio website with Django backend, Vue.js frontend, and Supabas
 - **Section Visibility**: Toggle sections on/off via admin panel
 - **Optimized Images**: All images are served as WebP (quality 40) from Supabase Storage
 - **Analytics**: Ahrefs Web Analytics script loaded asynchronously in `portfolio/index.html`
+- **Search Console**: Google Search Console HTML verification file served from the site root
 
 ### Admin Panel
 
@@ -488,6 +489,11 @@ You can choose between two deployment approaches:
 - Use the backend URL for `VITE_API_BASE_URL` in frontend
 - Both services need to be deployed separately
 - Frontend will communicate with backend via the configured URLs
+
+#### SEO & Analytics
+
+- **Google Search Console**: Ownership is verified with the HTML file `portfolio/public/googleb5bb7149972b97e4.html`. Vite copies it to the build root, so it is served at `https://<your-domain>/googleb5bb7149972b97e4.html`. Do not rename or delete it, or Search Console will lose verification. The SPA fallback in `portfolio/public/_redirects` is not forced, so real files like this one are served before `index.html`.
+- **Ahrefs Web Analytics**: The tracking script is loaded asynchronously in the `<head>` of `portfolio/index.html`. Because the portfolio is a single-page app, it also loads on the `/admin` routes.
 
 #### Getting Supabase Credentials
 
